@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>康养数字画像 | 问卷生成系统</title>
+    <!-- 图表CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <!-- 截图保存CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8edf5 100%);
+            padding: 20px 15px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .main-title {
+            text-align: center;
+            color: #2d3748;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .question {
+            margin: 22px 0;
+        }
+        .question p {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        .radio-group label {
+            display: inline-block;
+            margin: 6px 12px 6px 0;
+            font-size: 14px;
+            cursor: pointer;
+            color: #555;
+        }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #4f7df9, #6b8eff);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            opacity: 0.92;
+            transform: translateY(-2px);
+        }
+        .btn-second {
+            background: #f2f5fc;
+            color: #4f7df9;
+            margin-top: 12px;
+        }
+        /* 结果页 */
+        #resultBox {
+            display: none;
+        }
+        .sub-title {
+            font-size: 18px;
+            color: #2d3748;
+            margin: 20px 0 12px;
+            font-weight: 600;
+        }
+        .tag-wrap {
+            margin-bottom: 10px;
+        }
+        .tag {
+            display: inline-block;
+            background: #edf2ff;
+            color: #4f7df9;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            margin: 5px 6px 5px 0;
+        }
+        .chart-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .chart-item {
+            flex: 1;
+            min-width: 280px;
+            min-height: 320px; /* 改为min-height确保容器高度 */
+        }
+        .advice-box {
+            background: #f7f9fc;
+            padding: 18px;
+            border-radius: 12px;
+            line-height: 1.9;
+            color: #444;
+            font-size: 14px;
+        }
+        .func-btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .func-btn-group .btn {
+            flex: 1;
+        }
+        /* 适配手机 */
+        @media (max-width: 768px) {
+            .chart-row {
+                flex-direction: column;
+            }
+            .chart-item {
+                min-height: 260px;
+            }
+            .main-title {
+                font-size: 20px;
+            }
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="main-title">康养数字画像 | 问卷生成系统</h2>
+
+        <!-- 问卷页面 -->
+        <div class="card" id="formBox">
+            <div class="question">
+                <p>1. 日常是否容易怕冷、手脚偏冰凉？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="cold" value="1" required> 是</label>
+                    <label><input type="radio" name="cold" value="0"> 否</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>2. 平时容易疲惫、精神不足、易劳累？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="tired" value="1"> 是</label>
+                    <label><input type="radio" name="tired" value="0"> 否</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>3. 社交倾向：偏爱独处 还是 喜欢热闹？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="social" value="introvert"> 安静独处</label>
+                    <label><input type="radio" name="social" value="extrovert"> 热闹社交</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>4. 休闲方式偏好？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="relax" value="static"> 静态宅家</label>
+                    <label><input type="radio" name="relax" value="sport"> 户外运动</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>5. 面对压力是否容易焦虑敏感？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="pressure" value="anxious"> 容易焦虑</label>
+                    <label><input type="radio" name="pressure" value="calm"> 心态平稳</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>6. 是否喜爱自然山林、绿植风景？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="nature" value="1"> 非常喜欢</label>
+                    <label><input type="radio" name="nature" value="0"> 一般</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>7. 养生舒缓类项目喜好（温泉/泡澡/理疗）</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="health" value="high"> 很喜欢</label>
+                    <label><input type="radio" name="health" value="mid"> 一般</label>
+                    <label><input type="radio" name="health" value="low"> 不感兴趣</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>8. 饮食与生活追求？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="diet" value="light"> 清淡养生</label>
+                    <label><input type="radio" name="diet" value="heavy"> 随性美食</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>9. 行事风格？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="style" value="plan"> 严谨规划</label>
+                    <label><input type="radio" name="style" value="free"> 随性自由</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>10. 日常作息状态？</p>
+                <div class="radio-group">
+                    <label><input type="radio" name="sleep" value="early"> 规律早睡</label>
+                    <label><input type="radio" name="sleep" value="late"> 经常熬夜</label>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="createProfile()">立即生成专属数字画像</button>
+        </div>
+
+        <!-- 画像结果页面 -->
+        <div id="resultBox">
+            <div class="card" id="resultContent">
+                <h2 class="main-title" style="font-size:20px;">你的专属数字画像</h2>
+
+                <h3 class="sub-title">🧩 综合特质标签</h3>
+                <div class="tag-wrap" id="allTags"></div>
+
+                <!-- 双图表：雷达图 + 饼图 -->
+                <div class="chart-row">
+                    <div class="chart-item" id="radarChart"></div>
+                    <div class="chart-item" id="pieChart"></div>
+                </div>
+
+                <h3 class="sub-title">📋 个性化生活建议</h3>
+                <div class="advice-box" id="adviceText"></div>
+            </div>
+
+            <div class="func-btn-group">
+                <button class="btn btn-primary" onclick="saveImg()">保存画像图片</button>
+                <button class="btn btn-second" onclick="shareText()">复制分享文案</button>
+            </div>
+            <button class="btn btn-second" style="margin-top:15px;" onclick="resetPage()">重新填写问卷</button>
+        </div>
+    </div>
+
+    <script>
+        let radarChart = null;
+        let pieChart = null;
+        let chartInited = false; // 标记是否已初始化图表
+
+        // 清理图表实例
+        function disposeCharts() {
+            if (radarChart && !radarChart.isDisposed()) {
+                radarChart.dispose();
+                radarChart = null;
+            }
+            if (pieChart && !pieChart.isDisposed()) {
+                pieChart.dispose();
+                pieChart = null;
+            }
+        }
+
+        // 生成画像
+        function createProfile() {
+            const data = {
+                cold: getVal("cold"),
+                tired: getVal("tired"),
+                social: getVal("social"),
+                relax: getVal("relax"),
+                pressure: getVal("pressure"),
+                nature: getVal("nature"),
+                health: getVal("health"),
+                diet: getVal("diet"),
+                style: getVal("style"),
+                sleep: getVal("sleep")
+            };
+            
+            // 必答校验
+            for(let key in data){
+                if(!data[key]){
+                    alert("请完整回答全部题目！");
+                    return;
+                }
+            }
+
+            // 先显示结果容器
+            document.getElementById("formBox").style.display = "none";
+            document.getElementById("resultBox").style.display = "block";
+
+            // 标签生成
+            let tags = [];
+            let score = {
+                physique: 60,   // 体质健康
+                socialApt: 50,  // 社交属性
+                natureLove: 50, // 自然偏好
+                healthNeed: 40, // 养生需求
+                mood: 55        // 情绪稳定
+            };
+
+            // 体质
+            if(data.cold==1){tags.push("虚寒体质");score.physique -=15;}
+            if(data.tired==1){tags.push("易疲劳");score.physique -=10;}
+            if(data.cold==0&&data.tired==0){tags.push("体质健康");score.physique +=12;}
+
+            // 性格社交
+            if(data.social=="introvert"){tags.push("内向安静");score.socialApt -=12;}
+            if(data.social=="extrovert"){tags.push("外向开朗");score.socialApt +=12;}
+            if(data.pressure=="anxious"){tags.push("细腻敏感");score.mood -=15;}
+            if(data.pressure=="calm"){tags.push("情绪稳定");score.mood +=12;}
+
+            // 生活偏好
+            if(data.relax=="static")tags.push("静态休闲");
+            if(data.relax=="sport")tags.push("户外爱好者");
+            if(data.nature==1){tags.push("自然向往者");score.natureLove +=18;}
+            if(data.health=="high"){tags.push("养生需求强");score.healthNeed +=20;}
+            if(data.diet=="light")tags.push("健康饮食");
+            if(data.style=="plan")tags.push("规划型人格");
+            if(data.sleep=="late")tags.push("作息待调整");
+
+            // 建议文案
+            let advice = "";
+            if(data.cold==1) advice += "• 日常注重保暖，多选择温热养生活动。\n";
+            if(data.tired==1) advice += "• 合理分配休息时间，避免长期过度消耗精力。\n";
+            if(data.pressure=="anxious") advice += "• 适合慢节奏放松方式，缓解情绪内耗。\n";
+            if(data.nature==1) advice += "• 多走进山林、绿地，自然环境有助身心疗愈。\n";
+            if(data.health=="high") advice += "• 温泉、轻理疗、舒缓康养项目高度适配你的需求。\n";
+            if(data.sleep=="late") advice += "• 建议逐步调整作息，早睡提升综合状态。\n";
+            if(advice==="") advice = "• 身心状态均衡稳定，保持现有健康生活习惯即可。";
+
+            // 渲染标签 & 建议
+            document.getElementById("allTags").innerHTML = tags.map(item=>`<span class="tag">${item}</span>`).join("");
+            document.getElementById("adviceText").innerText = advice;
+
+            // 关键：等待DOM更新后再初始化图表
+            setTimeout(() => {
+                // 清理旧实例
+                disposeCharts();
+                
+                // 初始化雷达图
+                const radarDom = document.getElementById("radarChart");
+                radarDom.style.width = "100%";
+                radarDom.style.height = "320px";
+                radarChart = echarts.init(radarDom);
+                initRadar(score);
+                
+                // 初始化饼图
+                const pieDom = document.getElementById("pieChart");
+                pieDom.style.width = "100%";
+                pieDom.style.height = "320px";
+                pieChart = echarts.init(pieDom);
+                initPie(tags.length);
+                
+                chartInited = true;
+            }, 50); // 短延迟确保DOM已更新
+        }
+
+        // 获取单选值
+        function getVal(name){
+            let el = document.querySelector(`input[name="${name}"]:checked`);
+            return el ? el.value : "";
+        }
+
+        // 初始化雷达图
+        function initRadar(score){
+            let option = {
+                title:{text:"综合维度雷达画像",left:"center",textStyle:{fontSize:14}},
+                radar:{
+                    indicator:[
+                        {name:"身体素质",max:100},
+                        {name:"社交活力",max:100},
+                        {name:"自然偏好",max:100},
+                        {name:"养生需求",max:100},
+                        {name:"情绪稳定",max:100}
+                    ],
+                    shape:"polygon"
+                },
+                series:[{
+                    type:"radar",
+                    data:[
+                        {value:[score.physique,score.socialApt,score.natureLove,score.healthNeed,score.mood],name:"个人画像"}
+                    ],
+                    areaStyle:{opacity:0.35},
+                    itemStyle:{color:"#4f7df9"}
+                }]
+            };
+            radarChart.setOption(option);
+            // 监听窗口大小变化
+            window.addEventListener("resize",()=>{
+                if(radarChart && !radarChart.isDisposed()) radarChart.resize();
+            });
+        }
+
+        // 初始化饼图
+        function initPie(tagNum){
+            let option = {
+                title:{text:"特质分布占比",left:"center",textStyle:{fontSize:14}},
+                tooltip:{trigger:"item"},
+                series:[{
+                    type:"pie",
+                    radius:["40%","75%"],
+                    data:[
+                        {value:tagNum*2, name:"性格特质"},
+                        {value:tagNum*1.5, name:"生活偏好"},
+                        {value:tagNum*1.2, name:"身体状态"}
+                    ],
+                    color:["#4f7df9","#62c3ff","#84e0ff"]
+                }]
+            };
+            pieChart.setOption(option);
+            // 监听窗口大小变化
+            window.addEventListener("resize",()=>{
+                if(pieChart && !pieChart.isDisposed()) pieChart.resize();
+            });
+        }
+
+        // 保存图片
+        function saveImg(){
+            let box = document.getElementById("resultContent");
+            // 确保图表已渲染
+            if (radarChart) radarChart.resize();
+            if (pieChart) pieChart.resize();
+            
+            setTimeout(() => {
+                html2canvas(box,{
+                    scale:2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff"
+                }).then(canvas=>{
+                    let a = document.createElement("a");
+                    a.download = "我的数字画像.png";
+                    a.href = canvas.toDataURL("image/png");
+                    a.click();
+                });
+            }, 500);
+        }
+
+        // 复制分享文案
+        function shareText(){
+            let text = `✨我的专属数字画像已生成\n特质标签：${document.getElementById("allTags").innerText}\n快来测试你的专属画像吧！`;
+            navigator.clipboard.writeText(text).then(()=>{
+                alert("分享文案已复制，可直接发给好友！");
+            })
+        }
+
+        // 重置
+        function resetPage(){
+            // 清理图表实例
+            disposeCharts();
+            
+            // 重置表单
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+            
+            // 切换页面
+            document.getElementById("formBox").style.display = "block";
+            document.getElementById("resultBox").style.display = "none";
+        }
+    </script>
+</body>
+</html>
